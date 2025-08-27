@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dks-ui
+  labels:
+    app: dks-ui
+spec:
+  selector:
+    matchLabels:
+      app: dks-ui
+  replicas: {{ .Values.replicaCount }}
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/default-container:  dks-ui
+      labels:
+        app: dks-ui
+    spec:
+      containers:
+      - name: dks-ui
+        image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag | default .Chart.AppVersion }}"
+        imagePullPolicy: {{ .Values.global.image.pullPolicy }} 
+        livenessProbe:
+          tcpSocket:
+            port: {{ .Values.frontend.service.port }} 
+          initialDelaySeconds: 5
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+          periodSeconds: 10
+        envFrom:
+          - configMapRef:
+             name: dks-frontend
+        ports:
+        - containerPort: {{ .Values.frontend.service.port }}
+      name: dks-ui
+      restartPolicy: Always
+

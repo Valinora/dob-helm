@@ -1,0 +1,5 @@
+
+
+runner:
+  repository: valinora/dob-releaser
+  label: self-hosted
